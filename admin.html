@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <img class="logo-img" src="img/logoo.avif" alt="Логотип Вжух">
+            <span class="logo-text">****</span>
+        </div>
+        <nav class="nav">
+            <a href="registr.html">Регистрация</a>
+            <a href="avtoriz.html">Вход</a>
+            <a href="formirovanie.html">Заказ</a>
+            <a href="prosmotr.html">Мои заказы</a>
+            <a href="admin.html">Админ</a>
+        </nav>
+    </div>
+
+    <div id="login" class="card" style="max-width: 400px; margin: 0 auto;">
+        <h1>Вход в админ-панель</h1>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Логин:</label>
+                <input type="text" id="loginInput" placeholder="Admin">
+            </div>
+            <div class="form-group">
+                <label>Пароль:</label>
+                <input type="password" id="passInput" placeholder="Wizard">
+            </div>
+            <button type="submit">Войти</button>
+            <div id="error" class="error" style="display:none;">Неверный логин или пароль!</div>
+        </form>
+    </div>
+
+    <div id="panel" class="card" style="display:none; max-width: 1000px; margin: 0 auto;">
+        <h1>Админ-панель (все заказы)</h1>
+        <div class="table-wrapper">
+            <table class="tabl">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент</th>
+                        <th>Вид ----</th>
+                        <th>Дата ---</th>
+                        <th>Статус</th>
+                        <th>Новый статус</th>
+                        <th>Обновить</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="order-101">
+                        <td>101</td>
+                        <td>Александр</td>
+                        <td>---</td>
+                        <td>27.05.2026</td>
+                        <td><span class="status-badge status-ready" id="status-101">Выполнено</span></td>
+                        <td><select id="select-101">
+                            <option value="Новый">Новый</option>
+                            <option value="В работе">В работе</option>
+                            <option value="Выполнено" selected>Выполнено</option>
+                        </select></td>
+                        <td><button class="update-btn" data-id="101">Обновить</button></td>
+                    </tr>
+                    <tr id="order-102">
+                        <td>102</td>
+                        <td>Антон</td>
+                        <td>----</td>
+                        <td>30.05.2026</td>
+                        <td><span class="status-badge status-ready" id="status-102">Выполнено</span></td>
+                        <td><select id="select-102">
+                            <option value="Новый">Новый</option>
+                            <option value="В работе">В работе</option>
+                            <option value="Выполнено" selected>Выполнено</option>
+                        </select></td>
+                        <td><button class="update-btn" data-id="102">Обновить</button></td>
+                    </tr>
+                    <tr id="order-103">
+                        <td>103</td>
+                        <td>Сабина</td>
+                        <td>-----</td>
+                        <td>01.06.2026</td>
+                        <td><span class="status-badge status-new" id="status-103">Новый</span></td>
+                        <td><select id="select-103">
+                            <option value="Новый" selected>Новый</option>
+                            <option value="В работе">В работе</option>
+                            <option value="Выполнено">Выполнено</option>
+                        </select></td>
+                        <td><button class="update-btn" data-id="103">Обновить</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>------</footer>
+</div>
+
+<script>
+   
+    const STORAGE_KEY = 'admin_order_statuses';
+
+
+    function loadStatuses() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const statuses = JSON.parse(saved);
+            for (const [orderId, status] of Object.entries(statuses)) {
+                const statusSpan = document.getElementById(`status-${orderId}`);
+                const select = document.getElementById(`select-${orderId}`);
+                if (statusSpan && select) {
+                    statusSpan.textContent = status;
+                    statusSpan.className = 'status-badge';
+                    if (status === 'Новый') statusSpan.classList.add('status-new');
+                    else if (status === 'В работе') statusSpan.classList.add('status-work');
+                    else if (status === 'Предсказание готово') statusSpan.classList.add('status-ready');
+                    select.value = status;
+                }
+            }
+        }
+    }
+
+    function saveStatuses() {
+        const statuses = {};
+        [101, 102, 103].forEach(id => {
+            const span = document.getElementById(`status-${id}`);
+            if (span) statuses[id] = span.textContent;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(statuses));
+    }
+
+    function updateOrderStatus(orderId) {
+        const select = document.getElementById(`select-${orderId}`);
+        const newStatus = select.value;
+        const statusSpan = document.getElementById(`status-${orderId}`);
+        if (statusSpan) {
+            statusSpan.textContent = newStatus;
+            statusSpan.className = 'status-badge';
+            if (newStatus === 'Новый') statusSpan.classList.add('status-new');
+            else if (newStatus === 'В работе') statusSpan.classList.add('status-work');
+            else if (newStatus === 'Предсказание готово') statusSpan.classList.add('status-ready');
+            saveStatuses();
+            alert(`Статус заказа ${orderId} изменён на "${newStatus}"`);
+        }
+    }
+
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const login = document.getElementById('loginInput').value.trim();
+        const pass = document.getElementById('passInput').value.trim();
+
+        if (login === 'Admin' && pass === 'Wizard') {
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('panel').style.display = 'block';
+            loadStatuses(); 
+        } else {
+            document.getElementById('error').style.display = 'block';
+        }
+    });
+
+    document.querySelectorAll('.update-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.getAttribute('data-id');
+            updateOrderStatus(orderId);
+        });
+    });
+</script>
+</body>
+</html>

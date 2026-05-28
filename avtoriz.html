@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <img class="logo-img" src="img/logoo.avif" alt="Логотип Вжух">
+            <span class="logo-text">*****</span>
+        </div>
+        <div class="nav">
+            <a href="registr.html">Регистрация</a>
+            <a href="avtoriz.html">Вход</a>
+            <a href="formirovanie.html">Заказ</a>
+            <a href="prosmotr.html">Мои заказы</a>
+            <a href="admin.html">Админ</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h1>Авторизация</h1>
+        <h2>Вход в свой аккаунт</h2>
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="login">Логин</label>
+                <input type="text" id="login" placeholder="Ваш логин" required>
+                <div class="error" id="errLogin"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" placeholder="Пароль" required>
+                <div class="error" id="errPassword"></div>
+            </div>
+            <button type="submit">Войти</button>
+        </form>
+        <div class="auth-link">
+            Ещё нет аккаунта? <a href="registr.html">Зарегистрироваться</a>
+        </div>
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-container">
+            <div class="slides">
+                <div class="slide"><img src="img/slider/1.webp" alt="Слайд 1"></div>
+                <div class="slide"><img src="img/slider/2.jpg" alt="Слайд 2"></div>
+                <div class="slide"><img src="img/slider/3.webp" alt="Слайд 3"></div>
+                <div class="slide"><img src="img/slider/4.jpg" alt="Слайд 4"></div>
+            </div>
+            <button class="prev">❮</button>
+            <button class="next">❯</button>
+        </div>
+    </div>
+
+    <footer>----------</footer>
+</div>
+
+<script>
+    function getUsers() {
+        return JSON.parse(localStorage.getItem('users') || '[]');
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error').forEach(el => {
+            el.textContent = '';
+            el.style.display = 'none';
+        });
+        document.querySelectorAll('input').forEach(inp => inp.classList.remove('error-border'));
+    }
+
+    function showError(elementId, message) {
+        const errDiv = document.getElementById(elementId);
+        if (errDiv) {
+            errDiv.textContent = message;
+            errDiv.style.display = 'block';
+        }
+        const inputId = elementId.replace('err', '').toLowerCase();
+        const inputField = document.getElementById(inputId);
+        if (inputField) inputField.classList.add('error-border');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearErrors();
+
+        const login = document.getElementById('login').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        if (!login) {
+            showError('errLogin', 'Введите логин');
+            return;
+        }
+        if (!password) {
+            showError('errPassword', 'Введите пароль');
+            return;
+        }
+
+        const users = getUsers();
+        const user = users.find(u => u.login === login && u.password === password);
+
+        if (user) {
+            localStorage.setItem('currentUser', login);
+            alert('Добро пожаловать, ' + login);
+            window.location.href = 'prosmotr.html';
+        } else {
+            showError('errLogin', 'Неверный логин или пароль');
+        }
+    });
+
+    (function() {
+        let index = 0;
+        const slides = document.querySelector('.slides');
+        const total = document.querySelectorAll('.slide').length;
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        let interval;
+
+        function update() { if (slides) slides.style.transform = `translateX(-${index * 100}%)`; }
+        function next() { index = (index + 1) % total; update(); }
+        function prev() { index = (index - 1 + total) % total; update(); }
+        function startAuto() { interval = setInterval(next, 3000); }
+        function resetAuto() { clearInterval(interval); startAuto(); }
+
+        if (prevBtn && nextBtn && slides) {
+            prevBtn.onclick = () => { prev(); resetAuto(); };
+            nextBtn.onclick = () => { next(); resetAuto(); };
+            startAuto();
+        }
+    })();
+</script>
+</body>
+</html>

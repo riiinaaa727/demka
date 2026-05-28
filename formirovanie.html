@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать заказ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <img class="logo-img" src="img/logoo.avif" alt="Логотип Вжух">
+            <span class="logo-text">***</span>
+        </div>
+        <div class="nav">
+            <a href="registr.html">Регистрация</a>
+            <a href="avtoriz.html">Вход</a>
+            <a href="formirovanie.html">Заказ</a>
+            <a href="prosmotr.html">Мои заказы</a>
+            <a href="admin.html">Админ</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h1>Новое предсказание</h1>
+        <h2>Узнайте что вас ждет!</h2>
+        <form id="orderForm">
+            <div class="form-group">
+                <label>*</label>
+                <select id="type">
+                    <option value="">——</option>
+                    <option value="а">*</option>
+                    <option value="а">*</option>
+                    <option value="а">*</option>
+                </select>
+                <div class="error" id="errType"></div>
+            </div>
+            <div class="form-group">
+                <label>Дата предсказания</label>
+                <input type="date" id="date">
+                <div class="error" id="errDate"></div>
+            </div>
+            <div class="form-group">
+                <label>Способ оплаты</label>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="payment" value="Наличные" checked>
+                        <span>Наличные</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="payment" value="Перевод">
+                        <span>Перевод по номеру телефона</span>
+                    </label>
+                </div>
+            </div>
+            <button type="submit">Отправить заказ</button>
+        </form>
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-container">
+            <div class="slides">
+                <div class="slide"><img src="img/slider/1.webp" alt="Слайд 1"></div>
+                <div class="slide"><img src="img/slider/2.jpg" alt="Слайд 2"></div>
+                <div class="slide"><img src="img/slider/3.webp" alt="Слайд 3"></div>
+                <div class="slide"><img src="img/slider/4.jpg" alt="Слайд 4"></div>
+            </div>
+            <button class="prev">❮</button>
+            <button class="next">❯</button>
+        </div>
+    </div>
+
+    <footer>------</footer>
+</div>
+
+<script>
+    function getOrders() { return JSON.parse(localStorage.getItem('orders') || '[]'); }
+    function saveOrders(orders) { localStorage.setItem('orders', JSON.stringify(orders)); }
+    const currentUser = localStorage.getItem('currentUser');
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!currentUser) {
+            alert('Сначала авторизуйтесь!');
+            window.location.href = 'avtoriz.html';
+            return;
+        }
+        const type = document.getElementById('type').value;
+        const date = document.getElementById('date').value;
+        const payment = document.querySelector('input[name="payment"]:checked').value;
+
+        let valid = true;
+        if (!type) { document.getElementById('errType').style.display = 'block'; valid = false; }
+        else document.getElementById('errType').style.display = 'none';
+        if (!date) { document.getElementById('errDate').style.display = 'block'; valid = false; }
+        else document.getElementById('errDate').style.display = 'none';
+
+        if (!valid) return;
+
+        const orders = getOrders();
+        const newId = Date.now();
+        orders.push({
+            id: newId,
+            clientLogin: currentUser,
+            type: type,
+            date: date,
+            payment: payment,
+            status: "Новый",
+            review: ""
+        });
+        saveOrders(orders);
+        alert('Заказ успешно создан!');
+        window.location.href = 'prosmotr.html';
+    });
+
+    // Слайдер
+    (function() {
+        let index = 0;
+        const slides = document.querySelector('.slides');
+        const total = document.querySelectorAll('.slide').length;
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        let interval;
+
+        function update() { if (slides) slides.style.transform = `translateX(-${index * 100}%)`; }
+        function next() { index = (index + 1) % total; update(); }
+        function prev() { index = (index - 1 + total) % total; update(); }
+        function startAuto() { interval = setInterval(next, 3000); }
+        function resetAuto() { clearInterval(interval); startAuto(); }
+
+        if (prevBtn && nextBtn && slides) {
+            prevBtn.onclick = () => { prev(); resetAuto(); };
+            nextBtn.onclick = () => { next(); resetAuto(); };
+            startAuto();
+        }
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр заказов</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <img class="logo-img" src="img/logoo.avif" alt="Логотип Вжух" onerror="this.src='https://placehold.co/40x40?text=W'">
+            <span class="logo-text">***</span>
+        </div>
+        <div class="nav">
+            <a href="registr.html">Регистрация</a>
+            <a href="avtoriz.html">Вход</a>
+            <a href="formirovanie.html">Заказ</a>
+            <a href="prosmotr.html">Мои заказы</a>
+            <a href="admin.html">Админ</a>
+        </div>
+    </div>
+
+    <div class="card card-wide">
+        <h1>Мои заказы</h1>
+        <h2>История заказов</h2>
+
+        <table class="tabl">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Вид ---</th>
+                    <th>Дата расклада</th>
+                    <th>Статус</th>
+                    <th>Отзыв</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>---</td>
+                    <td>27.05.2026</td>
+                    <td><span class="status-badge status-ready">Выполнено</span></td>
+                    <td id="review-cell-1">
+                        
+                    </td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>---</td>
+                    <td>01.06.2026</td>
+                    <td><span class="status-badge status-new">В работе</span></td>
+                    <td class="no-review">Отзыв будет доступен после выполнения</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>---</td>
+                    <td>01.06.2026</td>
+                    <td><span class="status-badge status-new">Новый</span></td>
+                    <td class="no-review">Отзыв будет доступен после выполнения</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-container">
+            <div class="slides">
+                <div class="slide"><img src="img/slider/1.webp" alt="Слайд 1"></div>
+                <div class="slide"><img src="img/slider/2.jpg" alt="Слайд 2"></div>
+                <div class="slide"><img src="img/slider/3.webp" alt="Слайд 3"></div>
+                <div class="slide"><img src="img/slider/4.jpg" alt="Слайд 4"></div>
+            </div>
+            <button class="prev">❮</button>
+            <button class="next">❯</button>
+        </div>
+    </div>
+
+    <footer>-----</footer>
+</div>
+
+<script>
+    const STORAGE_KEY_1 = 'review_order_1';
+    const STORAGE_KEY_2 = 'review_order_2';
+
+   
+    function saveReview(orderId, reviewText) {
+        localStorage.setItem(`review_order_${orderId}`, reviewText);
+    }
+
+    
+    function getReview(orderId) {
+        return localStorage.getItem(`review_order_${orderId}`) || '';
+    }
+
+    
+    function renderReviewCell(orderId, cellId) {
+        const cell = document.getElementById(cellId);
+        const savedReview = getReview(orderId);
+        
+        if (savedReview && savedReview.trim() !== '') {
+           
+            cell.innerHTML = `<div class="review-text">${escapeHtml(savedReview)}</div>`;
+        } else {
+            
+            const btn = document.createElement('button');
+            btn.className = 'btn-sm';
+            btn.innerText = 'Оставить отзыв';
+            const formId = `review-form-${orderId}`;
+            btn.setAttribute('data-order', orderId);
+            
+            const formDiv = document.createElement('div');
+            formDiv.id = formId;
+            formDiv.className = 'review-form hidden';
+            const textarea = document.createElement('textarea');
+            textarea.placeholder = 'Ваш отзыв о предсказании...';
+            textarea.rows = 2;
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn-sm';
+            submitBtn.innerText = 'Отправить';
+            formDiv.appendChild(textarea);
+            formDiv.appendChild(submitBtn);
+            
+            cell.innerHTML = '';
+            cell.appendChild(btn);
+            cell.appendChild(formDiv);
+            
+           
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                formDiv.classList.toggle('hidden');
+            };
+            
+            submitBtn.onclick = () => {
+                const newReview = textarea.value.trim();
+                if (newReview === "") {
+                    alert("Введите текст отзыва");
+                    return;
+                }
+                saveReview(orderId, newReview);
+                alert("Отзыв сохранён");
+                renderReviewCell(orderId, cellId); // перерисовываем ячейку
+            };
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    
+    renderReviewCell(1, 'review-cell-1');
+    renderReviewCell(2, 'review-cell-2');
+
+    
+    (function() {
+        let index = 0;
+        const slides = document.querySelector('.slides');
+        const total = document.querySelectorAll('.slide').length;
+        const prevBtn = document.querySelector('.prev');
+        const nextBtn = document.querySelector('.next');
+        let interval;
+        function update() { if (slides) slides.style.transform = `translateX(-${index * 100}%)`; }
+        function next() { index = (index + 1) % total; update(); }
+        function prev() { index = (index - 1 + total) % total; update(); }
+        function startAuto() { interval = setInterval(next, 3000); }
+        function resetAuto() { clearInterval(interval); startAuto(); }
+        if (prevBtn && nextBtn && slides) {
+            prevBtn.onclick = () => { prev(); resetAuto(); };
+            nextBtn.onclick = () => { next(); resetAuto(); };
+            startAuto();
+        }
+    })();
+</script>
+</body>
+</html>
